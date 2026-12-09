@@ -92,12 +92,8 @@ func enrichSession(doc *asyncapi.Document, s *Session) error {
 		return fmt.Errorf("uri: %w", err)
 	}
 
-	serverKey, err := ensureServer(doc, u)
-	if err != nil {
-		return err
-	}
-
-	chKey := ensureChannel(doc, serverKey, u)
+	serverKey := ensureServer(doc, u)
+	chKey := ensureChannel(doc, serverKey)
 	ch := doc.Channels[chKey].Value
 
 	sent, received := map[string]bool{}, map[string]bool{}
@@ -137,10 +133,10 @@ func enrichSession(doc *asyncapi.Document, s *Session) error {
 // returns its key. A security scheme is also added the first time a query
 // parameter that looks like a credential is seen — the URI is what taught us
 // the API needs one, and where.
-func ensureServer(doc *asyncapi.Document, u *url.URL) (string, error) {
+func ensureServer(doc *asyncapi.Document, u *url.URL) string {
 	for key, ref := range doc.Servers {
 		if ref.Ref == nil && ref.Value.Host == u.Host {
-			return key, nil
+			return key
 		}
 	}
 
@@ -165,13 +161,11 @@ func ensureServer(doc *asyncapi.Document, u *url.URL) (string, error) {
 		srv.Extensions = jsontext.Value(`{"x-tls":true}`)
 	}
 
-	if err := addCredentialSecurity(doc, srv, u); err != nil {
-		return "", err
-	}
+	addCredentialSecurity(doc, srv, u)
 
 	doc.Servers.Set(key, &asyncapi.ServerRef{Value: srv})
 
-	return key, nil
+	return key
 }
 
 // addCredentialSecurity adds an httpApiKey security scheme for the first query
@@ -179,7 +173,7 @@ func ensureServer(doc *asyncapi.Document, u *url.URL) (string, error) {
 // the payoff of masking by field name rather than by pattern: the same field
 // name that told the recorder to mask a value tells enrichment there is a
 // security scheme here, and what its name is.
-func addCredentialSecurity(doc *asyncapi.Document, srv *asyncapi.Server, u *url.URL) error {
+func addCredentialSecurity(doc *asyncapi.Document, srv *asyncapi.Server, u *url.URL) {
 	mask := NewMasker()
 
 	for name := range u.Query() {
@@ -203,10 +197,8 @@ func addCredentialSecurity(doc *asyncapi.Document, srv *asyncapi.Server, u *url.
 			{Ref: &asyncapi.Reference{Identifier: "#/components/securitySchemes/" + name}},
 		}
 
-		return nil
+		return
 	}
-
-	return nil
 }
 
 // ensureChannel finds or creates the one channel this package puts on a
@@ -216,7 +208,7 @@ func addCredentialSecurity(doc *asyncapi.Document, srv *asyncapi.Server, u *url.
 // see the [asyncapi-enrich README] for the reasoning.
 //
 // [asyncapi-enrich README]: https://github.com/MarkRosemaker/asyncapi-enrich#readme
-func ensureChannel(doc *asyncapi.Document, serverKey string, u *url.URL) string {
+func ensureChannel(doc *asyncapi.Document, serverKey string) string {
 	for key, ref := range doc.Channels {
 		if ref.Ref != nil {
 			continue
