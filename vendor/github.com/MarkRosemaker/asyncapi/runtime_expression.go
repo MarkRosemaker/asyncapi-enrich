@@ -6,7 +6,7 @@ import (
 	"github.com/MarkRosemaker/errpath"
 )
 
-// A runtime expression allows values to be defined based on information that will be available within the message.
+// RuntimeExpression allows values to be defined based on information that will be available within the message.
 // This mechanism is used by the [CorrelationID] object and the [OperationReplyAddress] object.
 //
 // The runtime expression is defined by the following [ABNF] syntax:

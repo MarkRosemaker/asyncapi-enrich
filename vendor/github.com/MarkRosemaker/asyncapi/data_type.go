@@ -16,11 +16,11 @@ import (
 type DataType string
 
 const (
-	// TypeInteger is a JSON number without a fraction or exponent part. Format: int32, int64
+	// TypeInteger is a JSON number without a fraction or exponent part. Format: int32, int64.
 	TypeInteger DataType = "integer"
-	// TypeNumber is a JSON number. Format: float, double
+	// TypeNumber is a JSON number. Format: float, double.
 	TypeNumber DataType = "number"
-	// TypeString is a JSON string. Format: byte, binary, date, date-time, password
+	// TypeString is a JSON string. Format: byte, binary, date, date-time, password.
 	TypeString DataType = "string"
 	// TypeArray is a JSON array.
 	TypeArray DataType = "array"
