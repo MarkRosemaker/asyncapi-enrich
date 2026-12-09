@@ -27,6 +27,8 @@ var testdata embed.FS
 // without bound. If iteration one and iteration three differ, that drift is
 // the bug the third run exists to catch.
 func TestEnrich_TestData(t *testing.T) {
+	t.Parallel()
+
 	entries, err := testdata.ReadDir("testdata")
 	if err != nil {
 		t.Fatal(err)

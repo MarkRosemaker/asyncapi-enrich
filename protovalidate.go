@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	json "encoding/json/v2"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -219,7 +220,7 @@ func compileProtoMessage(cs *asyncapi.AnySchema) (protoreflect.MessageDescriptor
 
 	switch messages.Len() {
 	case 0:
-		return nil, fmt.Errorf(".proto defines no messages")
+		return nil, errors.New(".proto defines no messages")
 	case 1:
 		return messages.Get(0), nil
 	default:
