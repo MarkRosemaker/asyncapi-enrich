@@ -1,7 +1,7 @@
 cloud.google.com/go v0.123.0 h1:2NAUJwPR47q+E35uaJeYoNhuNEM9kM8SjgRgdeOJUSE=
 cloud.google.com/go v0.123.0/go.mod h1:xBoMV08QcqUGuPW65Qfm1o9Y4zKZBpGS+7bImXLTAZU=
-github.com/MarkRosemaker/asyncapi v0.0.0-20261221123312-ec8c9b240b61 h1:RyKoBw773B4oSb0Sylog7YJTp8JF3d4UvTWz2tS3gDA=
-github.com/MarkRosemaker/asyncapi v0.0.0-20261221123312-ec8c9b240b61/go.mod h1:xkZNkcO2x4N2wsp1TSh1Y5XXk/8ffRYmPEM3DhMfM14=
+github.com/MarkRosemaker/asyncapi v0.0.0-20261221133810-d40353027586 h1:8i8Q0wzDk8UaNkQTXLKCWU/swYOPGyL/l16xuDJxfAM=
+github.com/MarkRosemaker/asyncapi v0.0.0-20261221133810-d40353027586/go.mod h1:nsjSSs+XUPnWW9GkC/y5Ep1aWa7T+URHH82/Kbk8634=
 github.com/MarkRosemaker/errpath v0.0.0-20261220170445-235a69f00447 h1:sBuOvoUdaUwnCSZ450rvfxR8ne175g5nGznv0BYrXJo=
 github.com/MarkRosemaker/errpath v0.0.0-20261220170445-235a69f00447/go.mod h1:B/7gFmUBRePXv7rWbghypv+cMqp0+rrXczHyN0In6LQ=
 github.com/MarkRosemaker/json2yaml v0.0.0-20261220170510-bd81f762740f h1:KJPlogjL0s6ZYb3ERHfssKiDt7hAfmMHRYVZyapA/qI=
@@ -10,8 +10,8 @@ github.com/MarkRosemaker/jsonutil v0.0.0-20261221050414-7042fbba41ad h1:/+9A9Vay
 github.com/MarkRosemaker/jsonutil v0.0.0-20261221050414-7042fbba41ad/go.mod h1:SzjJlgYFlzpbFGvUUoQgfEsWlbai63bvhDPK8J0MNYM=
 github.com/MarkRosemaker/ordmap v0.0.0-20261220170759-6458493e0052 h1:kPq7gI4K538wyvg/D+v9UW2ZSxMgH9nothI1qx3D+No=
 github.com/MarkRosemaker/ordmap v0.0.0-20261220170759-6458493e0052/go.mod h1:XuVgivpX5RG7dHhv18eDfssL6qHsz/r00tOBI8ohKRo=
-github.com/MarkRosemaker/yaml v0.0.0-20261220170810-dfa0021c173e h1:Rv02qRUxYy+xU+1mLpswbz8AGnn7oZKb+88NSwHdNRc=
-github.com/MarkRosemaker/yaml v0.0.0-20261220170810-dfa0021c173e/go.mod h1:40vVQmMo4DStcoUqJ+VJUWavRrnhTxxazjC48Qbp00o=
+github.com/MarkRosemaker/yaml v0.0.0-20261221124957-971ed8258996 h1:qk9/ipvr/e52RsRq2JX/XrNGsICZnseB8aHKql0YNr0=
+github.com/MarkRosemaker/yaml v0.0.0-20261221124957-971ed8258996/go.mod h1:PzwTY56VRlPiQ4umN5/pycc4LhNQpuLrPZk68WcA18I=
 github.com/MarkRosemaker/yaml2json v0.0.0-20261221122835-f9caa92aa6fc h1:3eSxbEIdtbalNTLm4Dl4a5KzxdU3cLdXlPlY5PpYejo=
 github.com/MarkRosemaker/yaml2json v0.0.0-20261221122835-f9caa92aa6fc/go.mod h1:DxNA9SDFrzw+RHsnxjIxjUzHy0I4+3hZg7R13u3SBvE=
 github.com/bufbuild/protocompile v0.14.1 h1:iA73zAf/fyljNjQKwYzUHD6AD4R8KMasmwa/FBatYVw=
