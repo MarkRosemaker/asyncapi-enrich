@@ -1,13 +1,13 @@
 cloud.google.com/go v0.123.0 h1:2NAUJwPR47q+E35uaJeYoNhuNEM9kM8SjgRgdeOJUSE=
 cloud.google.com/go v0.123.0/go.mod h1:xBoMV08QcqUGuPW65Qfm1o9Y4zKZBpGS+7bImXLTAZU=
-github.com/MarkRosemaker/asyncapi v0.0.0-20261222231143-e980f9b92303 h1:1IzgxFCchu28i0n69kBbgzhMX+lgCBTvl502u2YryyI=
-github.com/MarkRosemaker/asyncapi v0.0.0-20261222231143-e980f9b92303/go.mod h1:/YeF2F0vXV2W2Wj270E8raPdVzM7it8eHRZus/X9yIc=
+github.com/MarkRosemaker/asyncapi v0.0.0-20261223153747-db21fd65f2a9 h1:RDHc2a/7C7b9oG10XPOPNa+Uvj2XcJupJEjSeO7ISAc=
+github.com/MarkRosemaker/asyncapi v0.0.0-20261223153747-db21fd65f2a9/go.mod h1:lk2SAwVfO2HIVye1J/KxOw5aklpR3H/0RExKnpnq6TU=
 github.com/MarkRosemaker/errpath v0.0.0-20261222230438-b19682b21934 h1:4nhVurIZmjfYmhMIqPzALzH1Z2U09IEu5q+5iBCg+J4=
 github.com/MarkRosemaker/errpath v0.0.0-20261222230438-b19682b21934/go.mod h1:B/7gFmUBRePXv7rWbghypv+cMqp0+rrXczHyN0In6LQ=
 github.com/MarkRosemaker/json2yaml v0.0.0-20261222230451-5a37174607c4 h1:89yhC+EhMyl6tcClO/ix7MeeSpPZuo1V2mgqe+ihoko=
 github.com/MarkRosemaker/json2yaml v0.0.0-20261222230451-5a37174607c4/go.mod h1:eUwIjjooIESK1Ymw4bbMdSDF6feAblyZjxyoo5o/W6U=
-github.com/MarkRosemaker/jsonutil v0.0.0-20261222230440-ac72cbf06dc2 h1:WtgxCMOw34zEjJFUZJlE0wTTCCgvEWLm2rOavc3yBcE=
-github.com/MarkRosemaker/jsonutil v0.0.0-20261222230440-ac72cbf06dc2/go.mod h1:SzjJlgYFlzpbFGvUUoQgfEsWlbai63bvhDPK8J0MNYM=
+github.com/MarkRosemaker/jsonutil v0.0.0-20261223153613-1e9f1d69529c h1:fyOVzVB7FrC/yVpQ0LmCth9tFIlzIq0qEOWQFMTdvG8=
+github.com/MarkRosemaker/jsonutil v0.0.0-20261223153613-1e9f1d69529c/go.mod h1:SzjJlgYFlzpbFGvUUoQgfEsWlbai63bvhDPK8J0MNYM=
 github.com/MarkRosemaker/ordmap v0.0.0-20261222230633-b151a96bfe5e h1:o79Lq7ydDz92z6yJIUDFRHoXylmN/HbQA8HejwK+jXs=
 github.com/MarkRosemaker/ordmap v0.0.0-20261222230633-b151a96bfe5e/go.mod h1:O4j7Ro2FJvhKIJEp7jgSVGeYrlFcByaQKmS4j/ebzJ8=
 github.com/MarkRosemaker/yaml v0.0.0-20261222230824-b216758d6f81 h1:qvjVk/w4NCmNUDyzHUndNz0oEZ8KHjZAgL1ep9F0cIg=
