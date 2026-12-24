@@ -3,6 +3,7 @@ package enrich_test
 import (
 	"bytes"
 	"embed"
+	"encoding/json/jsontext"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -99,4 +100,67 @@ func compareBytes(t *testing.T, want, got []byte) {
 	}
 
 	t.Errorf("documents differ:\nwant:\n%s\ngot:\n%s", want, got)
+}
+
+// TestEnrichKindsWithPunctuation: a kind no component may be named, as market/price, still makes a valid document.
+func TestEnrichKindsWithPunctuation(t *testing.T) {
+	doc := enrich.NewDocument()
+
+	ss := enrich.Sessions{{URI: "wss://a.example", Frames: []*enrich.Frame{
+		{Receive: jsontext.Value(`{"type":"market/price"}`)},
+		{Receive: jsontext.Value(`{"type":"50%~a"}`)},
+		{Receive: jsontext.Value(`{"type":"価格"}`)},
+	}}}
+
+	for range 2 {
+		if err := enrich.Enrich(doc, ss); err != nil {
+			t.Fatal(err)
+		}
+
+		if err := doc.Validate(); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if got := len(doc.Operations["receive"].Value.Messages); got != 3 {
+		t.Errorf("got %d messages, want 3", got)
+	}
+}
+
+// TestEnrichAuthoredDocument: a document written by hand may describe a channel without its messages, and a schema that
+// refers to itself.
+func TestEnrichAuthoredDocument(t *testing.T) {
+	doc, err := asyncapi.LoadFromDataJSON([]byte(`{
+  "asyncapi": "3.1.0",
+  "info": {"title": "t", "version": "1"},
+  "servers": {"main": {"host": "a.example", "protocol": "ws"}},
+  "channels": {"feed": {"servers": [{"$ref": "#/servers/main"}]}},
+  "components": {"schemas": {"Node": {"type": "object", "properties": {"child": {"$ref": "#/components/schemas/Node"}}}}}
+}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ss := enrich.Sessions{{URI: "wss://a.example", Frames: []*enrich.Frame{{Receive: jsontext.Value(`{"type":"ping"}`)}}}}
+	if err := enrich.Enrich(doc, ss); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, ok := doc.Channels["feed"].Value.Messages["ping"]; !ok {
+		t.Error("the message was not added to the channel")
+	}
+}
+
+// TestEnrichSeveralCredentials: of several credentials in an address, the same one is described on every run.
+func TestEnrichSeveralCredentials(t *testing.T) {
+	for range 20 {
+		doc := enrich.NewDocument()
+		if err := enrich.Enrich(doc, enrich.Sessions{{URI: "wss://a.example?token=$T&api_key=$K&secret=$S"}}); err != nil {
+			t.Fatal(err)
+		}
+
+		if _, ok := doc.Components.SecuritySchemes["api_key"]; !ok {
+			t.Fatalf("got %v, want api_key", doc.Components.SecuritySchemes)
+		}
+	}
 }

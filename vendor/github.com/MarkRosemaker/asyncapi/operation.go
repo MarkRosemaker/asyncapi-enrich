@@ -32,7 +32,7 @@ type Operation struct {
 	// Additional external documentation for this operation.
 	ExternalDocs *ExternalDocsRef `json:"externalDocs,omitempty" yaml:"externalDocs,omitempty"`
 	// A map where the keys describe the name of the protocol and the values describe protocol-specific definitions for the operation.
-	Bindings *BindingsRef `json:"bindings,omitempty" yaml:"bindings,omitempty"`
+	Bindings *BindingsRef `json:"bindings,omitzero" yaml:"bindings,omitempty"`
 	// A list of traits to apply to the operation object.
 	// Traits MUST be merged using the traits merge mechanism.
 	// The resulting object MUST be a valid Operation Object.
@@ -42,9 +42,9 @@ type Operation struct {
 	//
 	// Note: excluding this property from the operation implies that all messages from the channel will be included.
 	// Explicitly set it to an empty, non-nil list if this operation should contain no messages.
-	Messages MessageRefList `json:"messages,omitempty" yaml:"messages,omitempty"`
+	Messages MessageRefList `json:"messages,omitzero" yaml:"messages,omitempty"`
 	// The definition of the reply in a request-reply operation.
-	Reply *OperationReplyRef `json:"reply,omitempty" yaml:"reply,omitempty"`
+	Reply *OperationReplyRef `json:"reply,omitzero" yaml:"reply,omitempty"`
 	// This object MAY be extended with Specification Extensions.
 	Extensions Extensions `json:",embed" yaml:",embed"`
 }

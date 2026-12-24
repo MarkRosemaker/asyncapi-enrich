@@ -190,13 +190,33 @@ func (r *Recorder) session(ctx context.Context, s *Session, mu *sync.Mutex, save
 		return err
 	}
 
+	// What is sent is what was authored: only what reaches the file is masked.
+	opening := s.opening(mask)
+
+	sends := make([]jsontext.Value, len(opening))
+	for i, f := range opening {
+		if sends[i], err = compact(f.Send); err != nil {
+			return nil, err
+		}
+	}
+
+	unsubscribe, err := compact(s.Unsubscribe)
+	if err != nil {
+		return nil, err
+	}
+
+	maskedUnsubscribe, err := mask.Value(s.Unsubscribe)
+	if err != nil {
+		return nil, err
+	}
+
 	// What this session already had cannot simply be extended into what is
 	// wanted now: it came from a different connection, with its own clock, so
 	// it is discarded and recording starts over. Only the authored send frames
 	// are kept — they carry no "at" and are exactly what was written, so
 	// keeping them is not a capture to redo, just data to reuse.
 	mu.Lock()
-	s.Frames = s.sends()
+	s.Frames, s.Unsubscribe = opening, maskedUnsubscribe
 
 	for _, f := range s.Frames {
 		if err := mask.Frame(f); err != nil {
@@ -214,8 +234,8 @@ func (r *Recorder) session(ctx context.Context, s *Session, mu *sync.Mutex, save
 		return nil, saveErr
 	}
 
-	for _, f := range s.Frames {
-		if err := conn.WriteMessage(websocket.TextMessage, f.Send); err != nil {
+	for _, payload := range sends {
+		if err := conn.WriteMessage(websocket.TextMessage, payload); err != nil {
 			return nil, fmt.Errorf("sending: %w", err)
 		}
 	}
@@ -225,9 +245,20 @@ func (r *Recorder) session(ctx context.Context, s *Session, mu *sync.Mutex, save
 		return nil, err
 	}
 
-	r.close(conn, s, commit)
+	r.close(conn, unsubscribe, commit)
 
 	return sr, nil
+}
+
+// compact returns v without the whitespace a file indents it with, leaving v as it is.
+func compact(v jsontext.Value) (jsontext.Value, error) {
+	if len(v) == 0 {
+		return nil, nil
+	}
+
+	v = v.Clone()
+
+	return v, v.Compact()
 }
 
 // listen reads frames until the stop condition is met or the context is done,
@@ -241,6 +272,10 @@ func (r *Recorder) listen(
 			return nil, fmt.Errorf("setting the read deadline: %w", err)
 		}
 	}
+
+	// an interrupt ends the wait for the next frame, which a quiet feed may never send
+	stop := context.AfterFunc(ctx, func() { _ = conn.NetConn().SetReadDeadline(time.Now()) })
+	defer stop()
 
 	var (
 		until          = r.Until
@@ -288,14 +323,14 @@ func (r *Recorder) listen(
 }
 
 // close performs the WebSocket closing handshake (RFC 6455 §7.1.1) instead of
-// just cutting the TCP connection, sending the session's Unsubscribe frame
-// first if it has one. This runs whether the stop condition was met or the
+// just cutting the TCP connection, sending the unsubscribe frame
+// first if there is one. This runs whether the stop condition was met or the
 // timeout ran out — it is the natural end of a session either way, not
 // something worth skipping because time ran short.
-func (r *Recorder) close(conn *websocket.Conn, s *Session, commit func(*Frame) error) {
-	if len(s.Unsubscribe) > 0 {
-		if err := conn.WriteMessage(websocket.TextMessage, s.Unsubscribe); err == nil {
-			_ = commit(&Frame{Send: s.Unsubscribe})
+func (r *Recorder) close(conn *websocket.Conn, unsubscribe jsontext.Value, commit func(*Frame) error) {
+	if len(unsubscribe) > 0 {
+		if err := conn.WriteMessage(websocket.TextMessage, unsubscribe); err == nil {
+			_ = commit(&Frame{Send: unsubscribe})
 		}
 	}
 

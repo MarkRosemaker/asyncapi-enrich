@@ -15,7 +15,7 @@
 // While reading, every reference is resolved, i.e. the [Reference] and the object it points
 // to are both available. References that point to other references are followed, e.g. an
 // operation that refers to a message of a channel which in turn refers to a message of the
-// [Components] object.
+// [Components] object. A reference to another document is an error.
 //
 // # Validating a document
 //
@@ -30,7 +30,8 @@
 //	channels["userSignedup"].messages["userSignedUp"].contentType: mime: expected slash after first token
 //
 // Validation also normalizes a document where the specification allows it, e.g. by trimming
-// the whitespace around a description or by adding the https scheme to a URL that is missing one.
+// the whitespace around a description or by adding the https scheme to a URL that is only missing
+// that, as //example.com is.
 //
 // # Writing a document
 //

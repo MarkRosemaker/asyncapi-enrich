@@ -40,7 +40,7 @@ type Server struct {
 	// Additional external documentation for this server.
 	ExternalDocs *ExternalDocsRef `json:"externalDocs,omitempty" yaml:"externalDocs,omitempty"`
 	// A map where the keys describe the name of the protocol and the values describe protocol-specific definitions for the server.
-	Bindings *BindingsRef `json:"bindings,omitempty" yaml:"bindings,omitempty"`
+	Bindings *BindingsRef `json:"bindings,omitzero" yaml:"bindings,omitempty"`
 	// This object MAY be extended with Specification Extensions.
 	Extensions Extensions `json:",embed" yaml:",embed"`
 }

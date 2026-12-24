@@ -4,6 +4,7 @@ import (
 	"encoding/json/jsontext"
 	json "encoding/json/v2"
 	"fmt"
+	"maps"
 	"net/url"
 	"slices"
 	"strings"
@@ -44,12 +45,8 @@ func Enrich(doc *asyncapi.Document, ss Sessions) error {
 		}
 	}
 
-	// Channels and operations are plain Go maps: unlike servers, schemas, and
-	// security schemes, they have no exported way to append while preserving
-	// insertion order, so every one this package adds starts out unordered.
 	// Sorting is what makes writing the same sessions twice produce the same
-	// file both times, rather than an order that happens to depend on map
-	// iteration.
+	// file both times, whatever order they were recorded in.
 	doc.SortMaps()
 
 	for _, ch := range doc.Channels {
@@ -169,14 +166,14 @@ func ensureServer(doc *asyncapi.Document, u *url.URL) string {
 }
 
 // addCredentialSecurity adds an httpApiKey security scheme for the first query
-// parameter whose name looks like a credential, and attaches it to srv. This is
+// parameter, by name, whose name looks like a credential, and attaches it to srv. This is
 // the payoff of masking by field name rather than by pattern: the same field
 // name that told the recorder to mask a value tells enrichment there is a
 // security scheme here, and what its name is.
 func addCredentialSecurity(doc *asyncapi.Document, srv *asyncapi.Server, u *url.URL) {
 	mask := NewMasker()
 
-	for name := range u.Query() {
+	for _, name := range slices.Sorted(maps.Keys(u.Query())) {
 		if !mask.masks(name) {
 			continue
 		}
@@ -272,6 +269,9 @@ func ensureMessage(doc *asyncapi.Document, ch *asyncapi.Channel, direction strin
 	}
 
 	schemaName := pascalCase(name)
+	if schemaName == "" {
+		schemaName = pascalCase(direction) // nothing in the name may be part of a component's
+	}
 
 	if doc.Components.Schemas == nil {
 		doc.Components.Schemas = asyncapi.Schemas{}
@@ -286,12 +286,12 @@ func ensureMessage(doc *asyncapi.Document, ch *asyncapi.Channel, direction strin
 	}
 
 	if _, ok := ch.Messages[name]; !ok {
-		ch.Messages[name] = &asyncapi.MessageRef{Value: &asyncapi.Message{
+		ch.Messages.Set(name, &asyncapi.MessageRef{Value: &asyncapi.Message{
 			Name: name,
 			Payload: &asyncapi.AnySchemaRef{
 				Ref: &asyncapi.Reference{Identifier: "#/components/schemas/" + schemaName},
 			},
-		}}
+		}})
 	}
 
 	return name, nil
@@ -308,7 +308,7 @@ func ensureOperation(doc *asyncapi.Document, direction, serverKey, chKey string,
 		doc.Operations = asyncapi.Operations{}
 	}
 
-	chRef := "#/channels/" + chKey
+	chRef := "#/channels/" + escapeKey.Replace(chKey)
 
 	op := findOperation(doc, direction, chRef)
 	if op == nil {
@@ -330,20 +330,24 @@ func ensureOperation(doc *asyncapi.Document, direction, serverKey, chKey string,
 
 	for _, m := range op.Value.Messages {
 		if m.Ref != nil {
-			have[strings.TrimPrefix(m.Ref.Identifier, chRef+"/messages/")] = true
+			have[m.Ref.Identifier] = true
 		}
 	}
 
 	for _, name := range sortedKeys(kinds) {
-		if have[name] {
+		id := chRef + "/messages/" + escapeKey.Replace(name)
+		if have[id] {
 			continue
 		}
 
 		op.Value.Messages = append(op.Value.Messages, &asyncapi.MessageRef{
-			Ref: &asyncapi.Reference{Identifier: chRef + "/messages/" + name},
+			Ref: &asyncapi.Reference{Identifier: id},
 		})
 	}
 }
+
+// escapeKey escapes a key as part of a reference: a JSON pointer within a URI, whose percent signs start an escape.
+var escapeKey = strings.NewReplacer("~", "~0", "/", "~1", "%", "%25")
 
 // findOperation returns the operation already doing direction on the channel
 // chRef refers to, whatever key an earlier run gave it.
@@ -405,17 +409,16 @@ func uniqueKey[V any](m map[string]V, key string) string {
 	}
 }
 
-// pascalCase capitalises the first letter of each word, treating '_', '-' and
-// space as word separators, and joins them with none — the naming convention
-// this family uses for a generated schema name.
+// pascalCase capitalises the first letter of each word and joins them with
+// none — the naming convention this family uses for a generated schema name.
+// Whatever a component's name may not hold separates words, as '_' and '-' do.
 func pascalCase(s string) string {
 	var b strings.Builder
 
 	upperNext := true
 
 	for _, r := range s {
-		switch r {
-		case '_', '-', ' ':
+		if (r < 'a' || r > 'z') && (r < 'A' || r > 'Z') && (r < '0' || r > '9') && r != '.' {
 			upperNext = true
 
 			continue

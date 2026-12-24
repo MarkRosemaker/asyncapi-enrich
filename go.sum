@@ -1,7 +1,7 @@
 cloud.google.com/go v0.123.0 h1:2NAUJwPR47q+E35uaJeYoNhuNEM9kM8SjgRgdeOJUSE=
 cloud.google.com/go v0.123.0/go.mod h1:xBoMV08QcqUGuPW65Qfm1o9Y4zKZBpGS+7bImXLTAZU=
-github.com/MarkRosemaker/asyncapi v0.0.0-20261224170416-4b6641ffaf52 h1:NKWod+1H65uZAJoM4A5An4LRoDrn1N+BkTFspci6lHM=
-github.com/MarkRosemaker/asyncapi v0.0.0-20261224170416-4b6641ffaf52/go.mod h1:T2NzHxbvQ8pkd9gxUaHxOrc84vCjKhiZgyN/3lNEgcw=
+github.com/MarkRosemaker/asyncapi v0.0.0-20261224192741-aefde94ab662 h1:bqCvKizruMtg8nqkVokDAo1J1rzUrWeOgUoJKnNINM4=
+github.com/MarkRosemaker/asyncapi v0.0.0-20261224192741-aefde94ab662/go.mod h1:T2NzHxbvQ8pkd9gxUaHxOrc84vCjKhiZgyN/3lNEgcw=
 github.com/MarkRosemaker/errpath v0.0.0-20261224170348-82fae9997d10 h1:Vs5ImrZNQLkfMyYPO5XWUx5JEv+498rUTGjpAyS5qGE=
 github.com/MarkRosemaker/errpath v0.0.0-20261224170348-82fae9997d10/go.mod h1:B/7gFmUBRePXv7rWbghypv+cMqp0+rrXczHyN0In6LQ=
 github.com/MarkRosemaker/json2yaml v0.0.0-20261224170349-08f55746f34f h1:r8+sUsEU0ZHLVLwgUa3AvcMvXKRA0EPrPt/hP0BsDGQ=

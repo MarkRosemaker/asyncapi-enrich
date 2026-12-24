@@ -7,6 +7,8 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -559,5 +561,149 @@ func TestRecordUnsubscribeAndClose(t *testing.T) {
 	last := s.Frames[len(s.Frames)-1]
 	if string(last.Send) != string(s.Unsubscribe) {
 		t.Errorf("the unsubscribe frame was not recorded: %+v", last)
+	}
+}
+
+// TestRecordSendsWhatWasAuthored: a field that looks like a credential is masked in the file, not on the wire.
+func TestRecordSendsWhatWasAuthored(t *testing.T) {
+	var got string
+
+	uri := serve(t, func(conn *websocket.Conn) {
+		if _, data, err := conn.ReadMessage(); err == nil {
+			got = string(data)
+		}
+
+		writeAll(t, conn, `{"type":"ok"}`)
+	})
+
+	s := &enrich.Session{
+		URI:         uri,
+		Frames:      []*enrich.Frame{{Send: jsontext.Value(`{"type":"auth","key":"hunter2"}`)}},
+		Unsubscribe: jsontext.Value(`{"type":"logout","key":"hunter2"}`),
+	}
+
+	r := &enrich.Recorder{Until: &enrich.Until{Timeout: 10 * time.Second, Messages: 1}}
+	if _, err := r.Session(t.Context(), s); err != nil {
+		t.Fatal(err)
+	}
+
+	if want := `{"type":"auth","key":"hunter2"}`; got != want {
+		t.Errorf("the server received %s, want %s", got, want)
+	}
+
+	if want := `{"type":"auth","key":"***"}`; string(s.Frames[0].Send) != want {
+		t.Errorf("the file holds %s, want %s", s.Frames[0].Send, want)
+	}
+
+	if want := `{"type":"logout","key":"***"}`; string(s.Unsubscribe) != want {
+		t.Errorf("the file holds %s, want %s", s.Unsubscribe, want)
+	}
+}
+
+// TestRecordAgainForgetsUnsubscribe: the unsubscribe frame a recording added is not one of the frames a session opens
+// with, so recording again does not send it first.
+func TestRecordAgainForgetsUnsubscribe(t *testing.T) {
+	var (
+		mu   sync.Mutex
+		sent [][]string
+	)
+
+	uri := serve(t, func(conn *websocket.Conn) {
+		writeAll(t, conn, `{"type":"ping"}`, `{"type":"ping"}`)
+
+		var msgs []string
+
+		for {
+			_, data, err := conn.ReadMessage()
+			if err != nil {
+				break
+			}
+
+			msgs = append(msgs, string(data))
+		}
+
+		mu.Lock()
+		defer mu.Unlock()
+
+		sent = append(sent, msgs)
+	})
+
+	path := filepath.Join(t.TempDir(), "sessions.json")
+	ss := enrich.Sessions{{
+		URI:         uri,
+		Frames:      []*enrich.Frame{{Send: jsontext.Value(`{"type":"subscribe"}`)}},
+		Unsubscribe: jsontext.Value(`{"type":"unsubscribe"}`),
+	}}
+
+	for _, messages := range []int{1, 2} {
+		r := &enrich.Recorder{Until: &enrich.Until{Timeout: 10 * time.Second, Messages: messages}}
+		if _, err := r.Record(t.Context(), ss); err != nil {
+			t.Fatal(err)
+		}
+
+		if err := ss.WriteToFile(path); err != nil {
+			t.Fatal(err)
+		}
+
+		var err error
+		if ss, err = enrich.LoadFromFile(path); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+
+	want := []string{`{"type":"subscribe"}`, `{"type":"unsubscribe"}`}
+	for i, msgs := range sent {
+		for j := range msgs {
+			v := jsontext.Value(msgs[j])
+			if err := v.Compact(); err != nil {
+				t.Fatal(err)
+			}
+
+			msgs[j] = string(v)
+		}
+
+		if !slices.Equal(msgs, want) {
+			t.Errorf("recording %d sent %q, want %q", i+1, msgs, want)
+		}
+	}
+}
+
+// TestRecordInterrupted: a recording of a quiet feed ends when it is interrupted, not when its time is up.
+func TestRecordInterrupted(t *testing.T) {
+	uri := serve(t, func(conn *websocket.Conn) {
+		writeAll(t, conn, `{"type":"ping"}`)
+		_, _, _ = conn.ReadMessage()
+	})
+
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+
+	r := &enrich.Recorder{
+		Until: &enrich.Until{Timeout: 5 * time.Second},
+		Save: func(ss enrich.Sessions) error {
+			if len(ss[0].Frames) > 0 {
+				time.AfterFunc(100*time.Millisecond, cancel) // while it waits for the next frame
+			}
+
+			return nil
+		},
+	}
+
+	ss := enrich.Sessions{{URI: uri}}
+	start := time.Now()
+
+	if _, err := r.Record(ctx, ss); err != nil {
+		t.Fatal(err)
+	}
+
+	if d := time.Since(start); d > 3*time.Second {
+		t.Errorf("took %s to stop", d)
+	}
+
+	if len(ss[0].Frames) != 1 {
+		t.Errorf("got %d frames, want the one that arrived", len(ss[0].Frames))
 	}
 }

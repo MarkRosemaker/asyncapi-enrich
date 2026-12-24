@@ -262,3 +262,21 @@ func TestMergeObjectAndArrayConflict(t *testing.T) {
 		t.Errorf("the error does not name the property: %v", err)
 	}
 }
+
+// TestMergeMapAndProperties: an object seen with numbers for keys and with names requires neither, and keeps both.
+func TestMergeMapAndProperties(t *testing.T) {
+	for _, payloads := range [][]string{
+		{`{"type":"m","d":{"1":{"a":1}}}`, `{"type":"m","d":{"x":"y"}}`},
+		{`{"type":"m","d":{"x":"y"}}`, `{"type":"m","d":{"1":{"a":1}}}`},
+	} {
+		d := merge(t, "M", payloads...).Properties["d"].Value.Schema
+
+		if len(d.Required) > 0 {
+			t.Errorf("%s: requires %v, which one of them lacks", payloads, d.Required)
+		}
+
+		if d.AdditionalProperties == nil || d.Properties["x"] == nil {
+			t.Errorf("%s: got %s, want both the map and x", payloads, mustJSON(t, d))
+		}
+	}
+}

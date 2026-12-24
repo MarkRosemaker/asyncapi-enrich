@@ -92,7 +92,8 @@ func fixScheme(u *url.URL) {
 // of every URL it defines, e.g. "This MUST be in the form of an absolute URL."
 //
 // Since a missing scheme is a common mistake that is easy to correct,
-// the scheme is assumed to be https and added if it is missing.
+// the scheme is assumed to be https and added if it is missing, as in //example.com.
+// Without the slashes, example.com is a relative path, which is an error.
 // If the URL is nil, it is a no-op.
 func validateURL(u *url.URL) error {
 	if u == nil {
