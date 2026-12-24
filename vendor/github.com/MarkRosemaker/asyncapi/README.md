@@ -5,17 +5,14 @@
 
 <h3 align="center">Transform and master your event-driven API specs with ease.</h3>
 
-<div align="center" id=badges>
+`asyncapi` is a Go package that reads an [AsyncAPI](https://www.asyncapi.com) specification, the file that describes
+the messages an application sends and receives, into Go types, checks it, and writes it back.
 
-![Code Coverage](https://img.shields.io/badge/coverage-86.2%25-brightgreen)
+It is for Go programs that work on such specifications: to check one before it is published, to clean one up, or to
+change one in code. What it writes stays easy to compare with what it read, as channels, messages and schemas keep their
+order. [asyncapi-codegen](https://github.com/MarkRosemaker/asyncapi-codegen) generates code from the specifications it reads.
 
-</div>
-
-
-
-Package asyncapi provides a suite of tools for working with [AsyncAPI](https://www.asyncapi.com) specifications, making it easier to parse, format, manipulate, and generate code from these specs.
-
-It is the counterpart of [MarkRosemaker/openapi](https://github.com/MarkRosemaker/openapi) for event-driven APIs and follows the same design, so both packages can be used side by side.
+It is the counterpart of [openapi](https://github.com/MarkRosemaker/openapi) for event-driven APIs and follows the same design, so both packages can be used side by side.
 
 ## Introduction
 
@@ -23,17 +20,19 @@ The primary goals of this package are:
 
 - **Parsing** AsyncAPI specifications into a structured format.
 - **Validating** the specifications strictly against the rules of the specification.
-- **Formatting** the parsed specifications, including sorting maps and merging duplicate content.
+- **Formatting** the parsed specifications, including sorting maps.
 - **Adding information programmatically** to the specifications.
-- **Marshalling** the modified specifications back into their original format.
-- **Utilizing** the parsed specification for code generation.
+- **Marshalling** the modified specifications back, as JSON or YAML.
+- **Serving as the basis** of code generation.
+
+References to other files are not supported, and the traits of an operation or a message are read but not merged into it.
 
 ## Features
 
 - **Comprehensive parsing** of [AsyncAPI 3.1.0](https://github.com/asyncapi/spec/blob/master/spec/asyncapi.md) specifications, in JSON as well as in YAML.
 - **Strict validation** against the rules of the specification: required fields, enumerations, key and address patterns, absolute URLs, [runtime expressions](https://github.com/asyncapi/spec/blob/master/spec/asyncapi.md#runtimeExpression), and the rules that span several objects, e.g. that the messages of an [operation](https://github.com/asyncapi/spec/blob/master/spec/asyncapi.md#operationObject) "MUST contain a subset of the messages defined in the channel referenced in this operation". Every error names the exact location of the problem, e.g. `channels["userSignedup"].messages["userSignedUp"].contentType: mime: expected slash after first token`.
 - **Marshalling** back to JSON and to YAML, to a file, to a writer or to a byte slice.
-- **Reference resolution** of every referencable object, including references that point to other references, e.g. an operation that refers to a message of a channel which in turn refers to a message of the [components object](https://github.com/asyncapi/spec/blob/master/spec/asyncapi.md#componentsObject).
+- **Reference resolution** of every referencable object within the document, including references that point to other references, e.g. an operation that refers to a message of a channel which in turn refers to a message of the [components object](https://github.com/asyncapi/spec/blob/master/spec/asyncapi.md#componentsObject).
 - **Order preservation**: maps keep the order in which their keys were defined, so writing a specification back doesn't reshuffle it.
 - **Multi format schemas**: schemas in other formats (Avro, Protobuf, RAML, ...) are kept as they are, [AsyncAPI schemas](https://github.com/asyncapi/spec/blob/master/spec/asyncapi.md#schemaObject) are parsed, including boolean schemas and multiple types.
 - **Bindings** of all [20 protocols](https://github.com/asyncapi/spec/blob/master/spec/asyncapi.md#serverBindingsObject) are preserved as they were given, so nothing is lost when a specification is written back.
@@ -76,6 +75,7 @@ func main() {
 ## Additional Information
 
 - [**Go Reference**](https://pkg.go.dev/github.com/MarkRosemaker/asyncapi): API documentation.
+- [**Roadmap**](docs/roadmap.md): what is planned and not yet done.
 
 ## Contributing
 

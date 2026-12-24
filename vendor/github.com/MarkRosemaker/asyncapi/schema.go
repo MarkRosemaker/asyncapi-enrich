@@ -55,13 +55,13 @@ type Schema struct {
 	// AnyOf validates the value against AT LEAST ONE of the given schemas.
 	AnyOf AnySchemaRefList `json:"anyOf,omitempty" yaml:"anyOf,omitempty"`
 	// Not validates the value against the negation of the given schema.
-	Not *AnySchemaRef `json:"not,omitempty" yaml:"not,omitempty"`
+	Not *AnySchemaRef `json:"not,omitzero" yaml:"not,omitempty"`
 	// If is the condition of a conditional schema.
-	If *AnySchemaRef `json:"if,omitempty" yaml:"if,omitempty"`
+	If *AnySchemaRef `json:"if,omitzero" yaml:"if,omitempty"`
 	// Then is applied when the value validates against the schema given in the `if` keyword.
-	Then *AnySchemaRef `json:"then,omitempty" yaml:"then,omitempty"`
+	Then *AnySchemaRef `json:"then,omitzero" yaml:"then,omitempty"`
 	// Else is applied when the value does not validate against the schema given in the `if` keyword.
-	Else *AnySchemaRef `json:"else,omitempty" yaml:"else,omitempty"`
+	Else *AnySchemaRef `json:"else,omitzero" yaml:"else,omitempty"`
 
 	// Integer / Number
 
@@ -96,11 +96,11 @@ type Schema struct {
 	// Whether the items of the array must be unique.
 	UniqueItems bool `json:"uniqueItems,omitzero" yaml:"uniqueItems,omitempty"`
 	// The schema the items of the array must validate against.
-	Items *AnySchemaRef `json:"items,omitempty" yaml:"items,omitempty"`
+	Items *AnySchemaRef `json:"items,omitzero" yaml:"items,omitempty"`
 	// The schema the additional items of the array must validate against.
-	AdditionalItems *AnySchemaRef `json:"additionalItems,omitempty" yaml:"additionalItems,omitempty"`
+	AdditionalItems *AnySchemaRef `json:"additionalItems,omitzero" yaml:"additionalItems,omitempty"`
 	// The schema at least one item of the array must validate against.
-	Contains *AnySchemaRef `json:"contains,omitempty" yaml:"contains,omitempty"`
+	Contains *AnySchemaRef `json:"contains,omitzero" yaml:"contains,omitempty"`
 
 	// Object
 
@@ -115,9 +115,9 @@ type Schema struct {
 	// The properties of the object whose names match a regular expression.
 	PatternProperties Schemas `json:"patternProperties,omitempty" yaml:"patternProperties,omitempty"`
 	// The schema the additional properties of the object must validate against.
-	AdditionalProperties *AnySchemaRef `json:"additionalProperties,omitempty" yaml:"additionalProperties,omitempty"`
+	AdditionalProperties *AnySchemaRef `json:"additionalProperties,omitzero" yaml:"additionalProperties,omitempty"`
 	// The schema the property names of the object must validate against.
-	PropertyNames *AnySchemaRef `json:"propertyNames,omitempty" yaml:"propertyNames,omitempty"`
+	PropertyNames *AnySchemaRef `json:"propertyNames,omitzero" yaml:"propertyNames,omitempty"`
 	// Reusable schemas that are referenced from within this schema.
 	Definitions Schemas `json:"definitions,omitempty" yaml:"definitions,omitempty"`
 
@@ -153,7 +153,7 @@ type Schema struct {
 	// ([Specification])
 	//
 	// [Specification]: https://json-schema.org/draft/2020-12/json-schema-core#name-contentschema
-	ContentSchema *AnySchemaRef `json:"contentSchema,omitempty" yaml:"contentSchema,omitempty"`
+	ContentSchema *AnySchemaRef `json:"contentSchema,omitzero" yaml:"contentSchema,omitempty"`
 
 	// Whether the value is only sent by the server and must not be sent by the client.
 	ReadOnly bool `json:"readOnly,omitzero" yaml:"readOnly,omitempty"`
@@ -366,7 +366,9 @@ func (s *Schema) validateProperties() error {
 	return nil
 }
 
-// SortMaps sorts the properties of the schema and of all of its subschemas by key.
+// SortMaps sorts the pattern properties and definitions of the schema and of all of its subschemas by key. Properties
+// keep the order they were given in, which often says something. A subschema that is a reference is left alone: it is
+// sorted where it is defined, and may refer back to this one.
 func (s *Schema) SortMaps() {
 	if s == nil {
 		return
@@ -377,20 +379,24 @@ func (s *Schema) SortMaps() {
 
 	for _, ss := range []Schemas{s.Properties, s.PatternProperties, s.Definitions} {
 		for _, sub := range ss {
-			sub.Value.SortMaps()
+			sortSubSchema(sub)
 		}
 	}
 
 	for _, ss := range []AnySchemaRefList{s.AllOf, s.OneOf, s.AnyOf} {
 		for _, sub := range ss {
-			sub.Value.SortMaps()
+			sortSubSchema(sub)
 		}
 	}
 
 	for _, sub := range s.subSchemas() {
-		if sub.schema != nil {
-			sub.schema.Value.SortMaps()
-		}
+		sortSubSchema(sub.schema)
+	}
+}
+
+func sortSubSchema(s *AnySchemaRef) {
+	if s != nil && !s.isRef() {
+		s.Value.SortMaps()
 	}
 }
 

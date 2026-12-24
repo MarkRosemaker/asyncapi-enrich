@@ -148,7 +148,7 @@ func (l *loader) resolvers(c Components) []struct {
 	}
 }
 
-// keys returns a sequence of the keys of a map, in the order they were defined.
+// keys returns a sequence of the keys of a map, in any order.
 func keys[M ~map[string]V, V any](m M) func(func(string) bool) {
 	return func(yield func(string) bool) {
 		for k := range m {
@@ -183,7 +183,7 @@ func (c *Components) SortMaps() {
 	}
 
 	for _, s := range c.Schemas {
-		s.Value.SortMaps()
+		sortSubSchema(s)
 	}
 }
 

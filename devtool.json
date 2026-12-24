@@ -1,6 +1,8 @@
 {
+	"description": "Record what a WebSocket API sends and infer its AsyncAPI specification from it, to generate a client for an API that is badly documented or not at all.",
 	"coverage": 88.6,
 	"devtoolVersion": "v0.0.0-20261224124355-a14b11c03d02",
+	"reviewed": "2026-12-24T19:32:15Z",
 	"kind": "cli",
 	"tools": {
 		"golangci-lint": "v2.16.0",

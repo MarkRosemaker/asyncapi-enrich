@@ -1,10 +1,15 @@
 package asyncapi
 
 import (
+	"errors"
 	"fmt"
+	"net/url"
 	"strconv"
 	"strings"
 )
+
+// errNull is for a null in a list of objects, which reads as a nil pointer.
+var errNull = errors.New("must not be null")
 
 // ref is the path to an object within the document, i.e. a JSON pointer split into its tokens.
 //
@@ -16,7 +21,25 @@ import (
 type ref []string
 
 func (r ref) String() string {
-	return strings.Join(r, "/")
+	tokens := make([]string, len(r))
+	for i, token := range r {
+		tokens[i] = escapeToken.Replace(token)
+	}
+
+	return strings.Join(tokens, "/")
+}
+
+// escapeToken escapes a key as a token of a JSON pointer, as user~1signedup for user/signedup.
+var escapeToken = strings.NewReplacer("~", "~0", "/", "~1")
+
+// pointer is the JSON pointer of a reference: as the fragment of a URI, it may hold characters that are
+// percent-encoded, as the braces in #/channels/users%7Bid%7D.
+func (r *Reference) pointer() string {
+	if p, err := url.PathUnescape(r.Identifier); err == nil {
+		return p
+	}
+
+	return r.Identifier
 }
 
 // itoa converts an index of a list to a token of a JSON pointer.
@@ -72,8 +95,12 @@ func linkAliases[T any](l *loader, values map[string]*T) {
 func collectRef[T any, O referencable[T]](
 	l *loader, r *refOrValue[T, O], values map[string]*T, ref ref,
 ) bool {
+	if r == nil {
+		return false // a null, which resolveRef reports
+	}
+
 	if r.Ref != nil {
-		l.aliases[ref.String()] = r.Ref.Identifier
+		l.aliases[ref.String()] = r.Ref.pointer()
 		return false
 	}
 
@@ -90,8 +117,12 @@ func collectRef[T any, O referencable[T]](
 func resolveRef[T any, O referencable[T]](
 	r *refOrValue[T, O], values map[string]*T, resolveValue func(*T) error,
 ) error {
+	if r == nil {
+		return errNull
+	}
+
 	if r.Ref != nil && r.Value == nil {
-		val, ok := values[r.Ref.Identifier]
+		val, ok := values[r.Ref.pointer()]
 		if !ok {
 			return fmt.Errorf("couldn't resolve %q", r.Ref.Identifier)
 		}

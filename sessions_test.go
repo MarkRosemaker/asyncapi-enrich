@@ -151,3 +151,34 @@ func TestLoadFromFileErrors(t *testing.T) {
 		})
 	}
 }
+
+// TestSessionsKeepEmptyFrames: a frame that is an empty value, as a heartbeat of {} is, is still a frame.
+func TestSessionsKeepEmptyFrames(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "sessions.json")
+
+	for _, payload := range []string{`{}`, `[]`, `""`, `null`} {
+		ss := enrich.Sessions{{URI: "wss://a.example", Frames: []*enrich.Frame{{Receive: jsontext.Value(payload)}}}}
+		if err := ss.WriteToFile(path); err != nil {
+			t.Fatal(err)
+		}
+
+		got, err := enrich.LoadFromFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if err := got.Validate(); err != nil {
+			t.Errorf("%s: %v", payload, err)
+		}
+	}
+}
+
+// TestValidateHidesCredential: an address that is not valid once a credential is filled in is reported without it.
+func TestValidateHidesCredential(t *testing.T) {
+	t.Setenv("ENRICH_TOKEN", "hunter2\n")
+
+	err := (&enrich.Session{URI: "wss://a.example?token=$ENRICH_TOKEN"}).Validate()
+	if err == nil || strings.Contains(err.Error(), "hunter2") {
+		t.Errorf("got %v, want an error without the credential", err)
+	}
+}

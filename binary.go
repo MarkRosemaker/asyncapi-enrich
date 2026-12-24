@@ -24,12 +24,14 @@ import (
 // something a recording proves on its own.
 func detectBinaryEncodings(doc *asyncapi.Document) {
 	for _, ref := range doc.Components.Schemas {
-		walkSchema(ref.Value.Schema, detectSchemaBinary)
+		walkSchema(ref, detectSchemaBinary)
 	}
 }
 
-// walkSchema calls fn on s and on every schema reachable from it.
-func walkSchema(s *asyncapi.Schema, fn func(*asyncapi.Schema)) {
+// walkSchema calls fn on the schema of ref and on every schema within it. A reference is not followed: what it refers
+// to is a component, walked on its own, and may lead back here.
+func walkSchema(ref *asyncapi.AnySchemaRef, fn func(*asyncapi.Schema)) {
+	s := definedSchema(ref)
 	if s == nil {
 		return
 	}
@@ -37,16 +39,21 @@ func walkSchema(s *asyncapi.Schema, fn func(*asyncapi.Schema)) {
 	fn(s)
 
 	for _, ref := range s.Properties {
-		walkSchema(ref.Value.Schema, fn)
+		walkSchema(ref, fn)
 	}
 
-	if s.Items != nil {
-		walkSchema(s.Items.Value.Schema, fn)
+	walkSchema(s.Items, fn)
+	walkSchema(s.AdditionalProperties, fn)
+}
+
+// definedSchema is the AsyncAPI schema defined at ref, or nil where there is none: at a reference, or a schema in
+// another format.
+func definedSchema(ref *asyncapi.AnySchemaRef) *asyncapi.Schema {
+	if ref == nil || ref.Ref != nil || ref.Value == nil {
+		return nil
 	}
 
-	if s.AdditionalProperties != nil {
-		walkSchema(s.AdditionalProperties.Value.Schema, fn)
-	}
+	return ref.Value.Schema
 }
 
 // minSamplesForBinaryDetection is how many recorded examples must agree

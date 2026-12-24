@@ -3,7 +3,7 @@ module github.com/MarkRosemaker/asyncapi-enrich
 go 1.27.0
 
 require (
-	github.com/MarkRosemaker/asyncapi v0.0.0-20261224170416-4b6641ffaf52
+	github.com/MarkRosemaker/asyncapi v0.0.0-20261224192741-aefde94ab662
 	github.com/bufbuild/protocompile v0.14.1
 	github.com/go-api-libs/types v0.0.0-20261224170348-8f27c686c805
 	github.com/gorilla/websocket v1.5.3

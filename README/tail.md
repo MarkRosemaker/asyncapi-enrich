@@ -59,9 +59,10 @@ Recording always ends with the real WebSocket closing handshake
 than just cutting the connection, whether or not a session has one of these.
 
 The URI is what the specification is enriched from, the same way `openapi-enrich`
-enriches from a recorded request URL: the scheme gives the server's `protocol`,
-the host and port give its `host`, the path gives the channel `address`, and a
-credential in the query gives a `httpApiKey` security scheme with `in: query`.
+enriches from a recorded request URL: the host and port give the server's `host`,
+the path its `pathname`, the scheme `wss` its `x-tls` extension, as AsyncAPI has one
+protocol, `ws`, for both schemes, and a credential in the query gives a `httpApiKey`
+security scheme with `in: query`.
 
 ## Four things a session has to say that a request does not
 
@@ -77,8 +78,7 @@ credential in the query gives a `httpApiKey` security scheme with `in: query`.
   timestamps, and a client that does not send one gets dropped.
 - **That one recording is not enough.** A single frame cannot tell you which of its
   fields are optional, and a session only sees the kinds that happened to occur.
-  Recordings accumulate and their inferred schemas are merged, which is
-  [`openapi-merge`](https://github.com/MarkRosemaker/openapi-merge)'s job.
+  Recordings accumulate and their inferred schemas are [merged](#enriching).
 
 ## Recording
 
@@ -87,8 +87,10 @@ go get -tool github.com/MarkRosemaker/asyncapi-enrich/cmd/asyncapi-record
 ```
 
 ```bash
-asyncapi-record -f api/sessions.json -kinds trade=3,ping=1 -timeout 60s
+go tool asyncapi-record -f api/sessions.json -kinds trade=3,ping=1 -timeout 60s
 ```
+
+Interrupting it ends the recording and keeps what arrived.
 
 Environment variables in a URI are expanded by the tool rather than the shell, to
 keep the credential out of shell history — and the URI is written back **exactly
@@ -120,7 +122,7 @@ go get -tool github.com/MarkRosemaker/asyncapi-enrich/cmd/asyncapi-enrich
 ```
 
 ```bash
-asyncapi-enrich -spec api/asyncapi.json -sessions api/sessions.json
+go tool asyncapi-enrich -spec api/asyncapi.json -sessions api/sessions.json
 ```
 
 This is the half that needs no network, split out from recording for the same
@@ -164,10 +166,21 @@ required (see `merge.go`'s doc comment for how this compares to
 [`openapi-merge`](https://github.com/MarkRosemaker/openapi-merge), which this
 package deliberately does not depend on).
 
+### Protobuf in a string
+
+A field whose recorded values are all base64 and all read as protobuf, as in Yahoo
+Finance's prices, is marked `contentEncoding: base64`. What the bytes mean, no recording
+says: if you have the `.proto`, add it to the field by hand as a `contentSchema` with the
+`schemaFormat` `application/vnd.google.protobuf;version=3` and the source as its `schema`,
+naming the message in `x-protobuf-message` if it defines several. From then on,
+enriching fails where a recorded value does not fit it, and says which field differs.
+
 ## Masking
 
 Every frame is masked before it reaches disk — as it is captured, not once at
-the end, so an incremental save mid-recording never writes a secret either.
+the end, so an incremental save mid-recording never writes a secret either. What is sent
+to the server is what you authored; a credential in it is masked in the file afterwards,
+so to record that session again, write it anew.
 There is no option to turn masking off, because there is no good reason to want
 one — a credential committed to a public specification repository is a
 credential to rotate.

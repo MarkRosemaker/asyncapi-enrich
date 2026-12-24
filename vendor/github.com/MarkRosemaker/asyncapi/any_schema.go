@@ -177,6 +177,10 @@ func (l *loader) collectAnySchemaRef(s *AnySchemaRef, ref ref) {
 		return
 	}
 
+	if s.Value.SchemaFormat != "" {
+		ref = append(ref, "schema") // the schema is within a Multi Format Schema Object
+	}
+
 	if s.Value.Schema != nil {
 		l.collectSchema(s.Value.Schema, ref)
 	}

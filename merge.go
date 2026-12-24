@@ -112,19 +112,13 @@ func unionTypes(a, b asyncapi.DataTypes) asyncapi.DataTypes {
 // every schema starts out requiring everything a single sample happened to
 // carry (see decodeObjectSchema).
 func mergeObject(a, b *asyncapi.Schema) error {
-	if a.AdditionalProperties != nil || b.AdditionalProperties != nil {
-		switch {
-		case a.AdditionalProperties != nil && b.AdditionalProperties != nil:
-			return mergeSchema(a.AdditionalProperties.Value.Schema, b.AdditionalProperties.Value.Schema)
-		case b.AdditionalProperties != nil:
-			a.AdditionalProperties = b.AdditionalProperties
+	switch {
+	case a.AdditionalProperties == nil:
+		a.AdditionalProperties = b.AdditionalProperties
+	case b.AdditionalProperties != nil:
+		if err := mergeSchema(a.AdditionalProperties.Value.Schema, b.AdditionalProperties.Value.Schema); err != nil {
+			return fmt.Errorf("additional property: %w", err)
 		}
-
-		return nil
-	}
-
-	if a.Properties == nil {
-		a.Properties = asyncapi.Schemas{}
 	}
 
 	for key, bProp := range b.Properties.ByIndex() {

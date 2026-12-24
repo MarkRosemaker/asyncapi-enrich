@@ -43,6 +43,10 @@ type MessageExamples []*MessageExample
 // Validate validates each example.
 func (exs MessageExamples) Validate() error {
 	for i, ex := range exs {
+		if ex == nil {
+			return &errpath.ErrIndex{Index: i, Err: errNull}
+		}
+
 		if err := ex.Validate(); err != nil {
 			return &errpath.ErrIndex{Index: i, Err: err}
 		}

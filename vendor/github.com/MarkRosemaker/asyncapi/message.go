@@ -13,9 +13,9 @@ import (
 type Message struct {
 	// Schema definition of the application headers. Schema MUST be a map of key-value pairs.
 	// It MUST NOT define the protocol headers.
-	Headers *AnySchemaRef `json:"headers,omitempty" yaml:"headers,omitempty"`
+	Headers *AnySchemaRef `json:"headers,omitzero" yaml:"headers,omitempty"`
 	// Definition of the message payload.
-	Payload *AnySchemaRef `json:"payload,omitempty" yaml:"payload,omitempty"`
+	Payload *AnySchemaRef `json:"payload,omitzero" yaml:"payload,omitempty"`
 	// Definition of the correlation ID used for message tracing or matching.
 	CorrelationID *CorrelationIDRef `json:"correlationId,omitempty" yaml:"correlationId,omitempty"`
 	// The content type to use when encoding/decoding a message's payload.
@@ -34,7 +34,7 @@ type Message struct {
 	// Additional external documentation for this message.
 	ExternalDocs *ExternalDocsRef `json:"externalDocs,omitempty" yaml:"externalDocs,omitempty"`
 	// A map where the keys describe the name of the protocol and the values describe protocol-specific definitions for the message.
-	Bindings *BindingsRef `json:"bindings,omitempty" yaml:"bindings,omitempty"`
+	Bindings *BindingsRef `json:"bindings,omitzero" yaml:"bindings,omitempty"`
 	// List of examples.
 	Examples MessageExamples `json:"examples,omitempty" yaml:"examples,omitempty"`
 	// A list of traits to apply to the message object.

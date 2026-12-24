@@ -37,7 +37,7 @@ func validateProtoSchemas(doc *asyncapi.Document) error {
 	var problems []string
 
 	for _, name := range names {
-		walkSchemaNamed(name, doc.Components.Schemas[name].Value.Schema, func(path string, s *asyncapi.Schema) {
+		walkSchemaNamed(name, doc.Components.Schemas[name], func(path string, s *asyncapi.Schema) {
 			if p := validateSchemaProtoContent(path, s); p != "" {
 				problems = append(problems, p)
 			}
@@ -52,11 +52,12 @@ func validateProtoSchemas(doc *asyncapi.Document) error {
 		strings.Join(problems, "\n\n"))
 }
 
-// walkSchemaNamed calls fn on s and on every schema reachable from it, each
+// walkSchemaNamed calls fn on the schema of ref and on every schema within it, each
 // time with the dotted path that reached it (e.g. "Pricing.message") — the
 // context [walkSchema] does not carry, and the one thing that makes a
 // mismatch report useful instead of just "some field, somewhere".
-func walkSchemaNamed(path string, s *asyncapi.Schema, fn func(path string, s *asyncapi.Schema)) {
+func walkSchemaNamed(path string, ref *asyncapi.AnySchemaRef, fn func(path string, s *asyncapi.Schema)) {
+	s := definedSchema(ref)
 	if s == nil {
 		return
 	}
@@ -71,16 +72,11 @@ func walkSchemaNamed(path string, s *asyncapi.Schema, fn func(path string, s *as
 	sort.Strings(propNames)
 
 	for _, name := range propNames {
-		walkSchemaNamed(path+"."+name, s.Properties[name].Value.Schema, fn)
+		walkSchemaNamed(path+"."+name, s.Properties[name], fn)
 	}
 
-	if s.Items != nil {
-		walkSchemaNamed(path+"[]", s.Items.Value.Schema, fn)
-	}
-
-	if s.AdditionalProperties != nil {
-		walkSchemaNamed(path+".*", s.AdditionalProperties.Value.Schema, fn)
-	}
+	walkSchemaNamed(path+"[]", s.Items, fn)
+	walkSchemaNamed(path+".*", s.AdditionalProperties, fn)
 }
 
 // validateSchemaProtoContent checks s's own examples against s.ContentSchema,

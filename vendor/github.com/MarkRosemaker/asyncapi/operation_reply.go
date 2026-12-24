@@ -15,7 +15,7 @@ type OperationReply struct {
 	Channel *ChannelRef `json:"channel,omitempty" yaml:"channel,omitempty"`
 	// A list of $ref pointers pointing to the supported Message Objects that can be processed by this operation as reply.
 	// It MUST contain a subset of the messages defined in the channel referenced in this operation reply.
-	Messages MessageRefList `json:"messages,omitempty" yaml:"messages,omitempty"`
+	Messages MessageRefList `json:"messages,omitzero" yaml:"messages,omitempty"`
 	// This object MAY be extended with Specification Extensions.
 	Extensions Extensions `json:",embed" yaml:",embed"`
 }
