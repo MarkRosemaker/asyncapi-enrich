@@ -1,7 +1,7 @@
 {
 	"description": "Read AsyncAPI 3.1 specifications, which describe the messages an application sends and receives, into Go types, check them against the rules, and write them back as JSON or YAML.",
 	"coverage": 87.4,
-	"devtoolVersion": "v0.0.0-20261224221952-8eef931b102f",
+	"devtoolVersion": "v0.0.0-20261225195334-8162d6163ceb",
 	"reviewed": "2026-12-24T16:33:45Z",
 	"kind": "library",
 	"tools": {
