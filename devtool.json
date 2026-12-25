@@ -1,7 +1,7 @@
 {
 	"description": "Record what a WebSocket API sends and infer its AsyncAPI specification from it, to generate a client for an API that is badly documented or not at all.",
 	"coverage": 89.2,
-	"devtoolVersion": "v0.0.0-20261224221952-8eef931b102f",
+	"devtoolVersion": "v0.0.0-20261225195334-8162d6163ceb",
 	"reviewed": "2026-12-24T19:32:15Z",
 	"kind": "cli",
 	"tools": {
