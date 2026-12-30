@@ -1,7 +1,7 @@
 # cloud.google.com/go v0.123.0
 ## explicit; go 1.24.0
 cloud.google.com/go/civil
-# github.com/MarkRosemaker/asyncapi v0.0.0-20261229204740-d2414fc5b1f2
+# github.com/MarkRosemaker/asyncapi v0.0.0-20261230230156-fa3801aaae65
 ## explicit; go 1.27.0
 github.com/MarkRosemaker/asyncapi
 # github.com/MarkRosemaker/errpath v0.0.0-20261225195727-1976e46591ac
@@ -37,7 +37,7 @@ github.com/bufbuild/protocompile/protoutil
 github.com/bufbuild/protocompile/reporter
 github.com/bufbuild/protocompile/sourceinfo
 github.com/bufbuild/protocompile/walk
-# github.com/go-api-libs/types v0.0.0-20261225195729-b828d112b072
+# github.com/go-api-libs/types v0.0.0-20261230225118-5eb9f1a13334
 ## explicit; go 1.27
 github.com/go-api-libs/types
 # github.com/gorilla/websocket v1.5.3
